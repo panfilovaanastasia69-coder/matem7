@@ -123,11 +123,12 @@ class MainActivity : AppCompatActivity() {
 
     class AppBridge(private val ctx: Context) {
         @JavascriptInterface
-        fun updateDailyProgress(algSec: Int, geoSec: Int) {
+        fun updateDailyProgress(algSec: Int, geoSec: Int, probSec: Int) {
             val prefs = ctx.getSharedPreferences("matarena_prefs", Context.MODE_PRIVATE)
             prefs.edit()
                 .putInt("alg_sec", algSec)
                 .putInt("geo_sec", geoSec)
+                .putInt("prob_sec", probSec)
                 .apply()
         }
 

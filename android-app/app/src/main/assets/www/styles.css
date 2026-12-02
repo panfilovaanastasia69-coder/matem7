@@ -192,6 +192,7 @@ body {
 
 .alg-fill { background: linear-gradient(90deg, #4c6ef5, #228be6); }
 .geo-fill { background: linear-gradient(90deg, #12b886, #40c057); }
+.prob-fill { background: linear-gradient(90deg, #f59f00, #fd7e14); }
 
 /* Screens */
 .screen { display: none; flex-direction: column; gap: 14px; }
@@ -232,6 +233,7 @@ body {
 .card-race { border-color: #bac8ff; border-bottom-color: #748ffc; background: linear-gradient(135deg, #ffffff, #f2f5ff); }
 .card-shooter { border-color: #d0bfff; border-bottom-color: #9775fa; background: linear-gradient(135deg, #ffffff, #f8f5ff); }
 .card-pdd { border-color: #96f2d7; border-bottom-color: #20c997; background: linear-gradient(135deg, #ffffff, #effff9); }
+.card-prob { border-color: #ffd8a8; border-bottom-color: #fd7e14; background: linear-gradient(135deg, #ffffff, #fff9f2); }
 .card-kingdom { border-color: #ffec99; border-bottom-color: #fcc419; background: linear-gradient(135deg, #ffffff, #fffbeb); }
 .card-shop { border-color: #ffc9c9; border-bottom-color: #ff8787; background: linear-gradient(135deg, #ffffff, #fff5f5); }
 

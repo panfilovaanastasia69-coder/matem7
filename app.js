@@ -1,7 +1,8 @@
 // Основная логика МатАрены 7
 (() => {
   const STORAGE_KEY = 'matarena7_state_v1';
-  const DAILY_TARGET_SEC = 20 * 60; // 20 минут в день на каждый предмет
+  const DAILY_TARGET_SEC = 20 * 60; // 20 минут в день на Алгебру и Геометрию
+  const DAILY_PROB_SEC = 10 * 60;   // 10 минут в день на Вероятность
 
   const todayStr = () => new Date().toISOString().slice(0, 10);
 
@@ -11,6 +12,7 @@
       coins: 0,
       algSec: 0,
       geoSec: 0,
+      probSec: 0,
       totalAnswered: 0,
       totalCorrect: 0,
       passedTickets: [],
@@ -33,6 +35,7 @@
         parsed.date = todayStr();
         parsed.algSec = 0;
         parsed.geoSec = 0;
+        parsed.probSec = 0;
       }
       return { ...fallback, ...parsed };
     } catch {
@@ -88,7 +91,7 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     updateTopUI();
     if (window.AndroidBridge && window.AndroidBridge.updateDailyProgress) {
-      window.AndroidBridge.updateDailyProgress(state.algSec, state.geoSec);
+      window.AndroidBridge.updateDailyProgress(state.algSec, state.geoSec, state.probSec || 0);
     }
   }
 
@@ -110,6 +113,9 @@
     } else if (activeSubject === 'geometry') {
       state.geoSec += 1;
       saveState();
+    } else if (activeSubject === 'probability') {
+      state.probSec = (state.probSec || 0) + 1;
+      saveState();
     }
   }, 1000);
 
@@ -117,17 +123,21 @@
     document.getElementById('coin-count').textContent = state.coins;
     const algMin = Math.floor(state.algSec / 60);
     const geoMin = Math.floor(state.geoSec / 60);
+    const probMin = Math.floor((state.probSec || 0) / 60);
 
     document.getElementById('alg-time-label').textContent = `${algMin} / 20 мин`;
     document.getElementById('geo-time-label').textContent = `${geoMin} / 20 мин`;
+    document.getElementById('prob-time-label').textContent = `${probMin} / 10 мин`;
 
     document.getElementById('alg-progress-fill').style.width =
       `${Math.min(100, (state.algSec / DAILY_TARGET_SEC) * 100)}%`;
     document.getElementById('geo-progress-fill').style.width =
       `${Math.min(100, (state.geoSec / DAILY_TARGET_SEC) * 100)}%`;
+    document.getElementById('prob-progress-fill').style.width =
+      `${Math.min(100, ((state.probSec || 0) / DAILY_PROB_SEC) * 100)}%`;
 
     const badge = document.getElementById('intercept-freq-badge');
-    if (state.algSec >= DAILY_TARGET_SEC && state.geoSec >= DAILY_TARGET_SEC) {
+    if (state.algSec >= DAILY_TARGET_SEC && state.geoSec >= DAILY_TARGET_SEC && (state.probSec || 0) >= DAILY_PROB_SEC) {
       badge.textContent = 'Норма выполнена ✓';
       badge.className = 'badge badge-ok';
     } else {
@@ -1002,7 +1012,7 @@
               <span style="font-size:28px">${s.icon}</span>
               <div>
                 <div class="game-name">${s.name}</div>
-                <div class="game-desc">${s.subject === 'algebra' ? 'Алгебра' : 'Геометрия'} • ${s.tasks.length} задач • Награда ${s.reward} <span class="coin-r coin-r-sm">Р</span></div>
+                <div class="game-desc">${s.subject === 'algebra' ? 'Алгебра' : s.subject === 'probability' ? 'Вероятность' : 'Геометрия'} • ${s.tasks.length} задач • Награда ${s.reward} <span class="coin-r coin-r-sm">Р</span></div>
               </div>
             </div>
             <span class="badge ${cap ? 'badge-ok' : 'badge-warn'}">${cap ? 'Захвачено ✓' : 'Атаковать'}</span>
@@ -1160,7 +1170,8 @@
 
     function showQuickQuestion(forceNew = false) {
       const allQuick = [
-        ...window.generateAlgebraPool(6),
+        ...window.generateAlgebraPool(5),
+        ...window.generateProbabilityPool(3),
         ...window.MATH_DATA.geometryTickets.flatMap((t) => t.questions)
       ];
       const q = allQuick[Math.floor(Math.random() * allQuick.length)];
@@ -1250,6 +1261,7 @@
     showScreen('screen-parent', null);
     document.getElementById('parent-alg-min').textContent = `${Math.floor(state.algSec / 60)} мин`;
     document.getElementById('parent-geo-min').textContent = `${Math.floor(state.geoSec / 60)} мин`;
+    document.getElementById('parent-prob-min').textContent = `${Math.floor((state.probSec || 0) / 60)} мин`;
     const acc = state.totalAnswered ? Math.round((state.totalCorrect / state.totalAnswered) * 100) : 0;
     document.getElementById('parent-accuracy').textContent = `${acc}%`;
     document.getElementById('parent-tickets').textContent =
@@ -1267,6 +1279,7 @@
   function buildReportText() {
     const algM = Math.floor(state.algSec / 60);
     const geoM = Math.floor(state.geoSec / 60);
+    const probM = Math.floor((state.probSec || 0) / 60);
     const acc = state.totalAnswered ? Math.round((state.totalCorrect / state.totalAnswered) * 100) : 0;
     const weak = Object.entries(state.weakTopics)
       .sort((a, b) => b[1] - a[1])
@@ -1274,7 +1287,7 @@
       .map(([t, c]) => `${t} (${c})`)
       .join(', ') || 'нет';
 
-    return `📊 Отчёт Ивана за ${state.date}:\n📘 Алгебра: ${algM}/20 мин\n📐 Геометрия: ${geoM}/20 мин\n🎯 Точность: ${acc}%\n🎫 Сдано билетов по геометрии: ${state.passedTickets.length}/${window.MATH_DATA.geometryTickets.length}\n⚠️ Ошибки в темах: ${weak}`;
+    return `📊 Отчёт Ивана за ${state.date}:\n📘 Алгебра: ${algM}/20 мин\n📐 Геометрия: ${geoM}/20 мин\n🎲 Вероятность: ${probM}/10 мин\n🎯 Точность: ${acc}%\n🎫 Сдано билетов по геометрии: ${state.passedTickets.length}/${window.MATH_DATA.geometryTickets.length}\n⚠️ Ошибки в темах: ${weak}`;
   }
 
   // ==================== ГАРАЖ И СКИНЫ ====================
@@ -1346,9 +1359,75 @@
       startShooter();
     }
     if (action === 'open-pdd') openPddList();
+    if (action === 'start-prob') startProb();
     if (action === 'open-kingdom') openKingdom();
     if (action === 'open-shop') openShop();
   });
+
+  // ==================== ВЕРОЯТНОСТЬ И СТАТИСТИКА ====================
+  let probState = null;
+
+  function startProb() {
+    probState = {
+      pool: window.generateProbabilityPool(8),
+      idx: 0,
+      correct: 0
+    };
+    showScreen('screen-prob', 'probability');
+    renderProbQuestion();
+  }
+
+  function renderProbQuestion() {
+    const card = document.getElementById('prob-question-card');
+    document.getElementById('prob-progress-pill').textContent =
+      `Задача ${Math.min(probState.idx + 1, probState.pool.length)} / ${probState.pool.length}`;
+
+    if (probState.idx >= probState.pool.length) {
+      const coins = probState.correct * 10;
+      state.coins += coins;
+      saveState();
+      card.innerHTML = `
+        <div class="q-text">🎲 Тренировка завершена!</div>
+        <p class="muted-text">Верно решено: ${probState.correct} из ${probState.pool.length}. Начислено: +${coins} <span class="coin-r coin-r-sm">Р</span></p>
+        <button class="btn btn-primary" id="btn-prob-again">Решать ещё</button>
+      `;
+      card.querySelector('#btn-prob-again').onclick = startProb;
+      return;
+    }
+
+    const q = probState.pool[probState.idx];
+    card.innerHTML = `
+      <div class="q-topic">${q.topic}</div>
+      <div class="q-text">${q.question}</div>
+      <div id="prob-input-area"></div>
+      <div id="prob-mentor"></div>
+    `;
+    mountManualInput(
+      document.getElementById('prob-input-area'),
+      q,
+      document.getElementById('prob-mentor'),
+      false,
+      () => {
+        probState.correct += 1;
+        setTimeout(() => {
+          probState.idx += 1;
+          renderProbQuestion();
+        }, 550);
+      },
+      () => {
+        mountInteractiveMentor(
+          document.getElementById('prob-mentor'),
+          q,
+          true,
+          `<button class="btn btn-primary" style="margin-top:8px" data-next-btn>Понял, дальше →</button>`,
+          () => {
+            probState.idx += 1;
+            renderProbQuestion();
+          }
+        );
+      }
+    );
+  }
 
   const soundBtn = document.getElementById('btn-sound');
   soundBtn.textContent = state.soundOn ? '🔊' : '🔇';

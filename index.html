@@ -30,7 +30,7 @@
     <!-- Дневная норма (20 мин алгебра + 20 мин геометрия) -->
     <section class="daily-goal-card">
       <div class="goal-header">
-        <span>🎯 Цель дня (норма 20 + 20 мин)</span>
+        <span>🎯 Цель дня (норма 20 + 20 + 10 мин)</span>
         <span id="intercept-freq-badge" class="badge badge-warn">Перехват: часто</span>
       </div>
       <div class="goal-bars">
@@ -50,6 +50,15 @@
           </div>
           <div class="progress-track">
             <div id="geo-progress-fill" class="progress-fill geo-fill" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="goal-item">
+          <div class="goal-label">
+            <span>🎲 Вероятность (Высоцкий, Ященко)</span>
+            <span id="prob-time-label">0 / 10 мин</span>
+          </div>
+          <div class="progress-track">
+            <div id="prob-progress-fill" class="progress-fill prob-fill" style="width: 0%"></div>
           </div>
         </div>
       </div>
@@ -84,6 +93,15 @@
             <div class="game-desc">Теоремы, углы и треугольники с чертежами</div>
           </div>
           <span class="game-tag">Билеты</span>
+        </button>
+
+        <button class="game-card card-prob" data-action="start-prob">
+          <div class="game-icon">🎲</div>
+          <div class="game-info">
+            <div class="game-name">Вероятность и статистика</div>
+            <div class="game-desc">Среднее, медиана, размах, таблицы и графы</div>
+          </div>
+          <span class="game-tag">10 мин/день</span>
         </button>
 
         <button class="game-card card-kingdom" data-action="open-kingdom">
@@ -170,6 +188,15 @@
       <div id="pdd-question-card" class="question-box"></div>
     </section>
 
+    <!-- Экран: Вероятность и статистика -->
+    <section id="screen-prob" class="screen">
+      <div class="screen-nav">
+        <button class="btn-back" data-action="go-home">← Назад</button>
+        <span id="prob-progress-pill" class="pill-timer">Задача 1 / 8</span>
+      </div>
+      <div id="prob-question-card" class="question-box"></div>
+    </section>
+
     <!-- Экран: Захват территории -->
     <section id="screen-kingdom" class="screen">
       <div class="screen-nav">
@@ -204,6 +231,10 @@
           <div class="stat-card">
             <div class="stat-val" id="parent-geo-min">0 мин</div>
             <div class="stat-lbl">Геометрия сегодня</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="parent-prob-min">0 мин</div>
+            <div class="stat-lbl">Вероятность сегодня</div>
           </div>
           <div class="stat-card">
             <div class="stat-val" id="parent-accuracy">0%</div>

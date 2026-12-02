@@ -44,11 +44,12 @@ class InterceptActivity : AppCompatActivity() {
         }
 
         @JavascriptInterface
-        fun updateDailyProgress(algSec: Int, geoSec: Int) {
+        fun updateDailyProgress(algSec: Int, geoSec: Int, probSec: Int) {
             activity.getSharedPreferences("matarena_prefs", Context.MODE_PRIVATE)
                 .edit()
                 .putInt("alg_sec", algSec)
                 .putInt("geo_sec", geoSec)
+                .putInt("prob_sec", probSec)
                 .apply()
         }
     }

@@ -28,6 +28,7 @@ class MonitorService : Service() {
         private const val CHANNEL_ID = "matarena_monitor"
         private const val CHECK_INTERVAL_MS = 5000L
         private const val DAILY_GOAL_SEC = 20 * 60
+        private const val DAILY_PROB_SEC = 10 * 60
 
         // Целевые приложения: TikTok, MAX, Telegram, Likee, YouTube, Кинопоиск, Иви + популярные игры
         private val TARGET_PACKAGES = setOf(
@@ -92,7 +93,8 @@ class MonitorService : Service() {
             val prefs = getSharedPreferences("matarena_prefs", Context.MODE_PRIVATE)
             val algSec = prefs.getInt("alg_sec", 0)
             val geoSec = prefs.getInt("geo_sec", 0)
-            val goalDone = algSec >= DAILY_GOAL_SEC && geoSec >= DAILY_GOAL_SEC
+            val probSec = prefs.getInt("prob_sec", 0)
+            val goalDone = algSec >= DAILY_GOAL_SEC && geoSec >= DAILY_GOAL_SEC && probSec >= DAILY_PROB_SEC
 
             // После 15:00: если норма 20+20 мин НЕ выполнена — каждые 30 минут; если выполнена — раз в час (60 минут)
             val thresholdMs = if (goalDone) 60 * 60 * 1000L else 30 * 60 * 1000L
