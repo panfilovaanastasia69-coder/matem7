@@ -10,6 +10,8 @@ import android.os.Bundle
 import android.os.Process
 import android.provider.Settings
 import android.webkit.JavascriptInterface
+import android.webkit.PermissionRequest
+import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
@@ -69,6 +71,11 @@ class MainActivity : AppCompatActivity() {
             settings.domStorageEnabled = true
             settings.allowFileAccess = true
             webViewClient = WebViewClient()
+            webChromeClient = object : WebChromeClient() {
+                override fun onPermissionRequest(request: PermissionRequest) {
+                    request.grant(request.resources)
+                }
+            }
             addJavascriptInterface(AppBridge(this@MainActivity), "AndroidBridge")
             loadUrl("file:///android_asset/www/index.html")
         }

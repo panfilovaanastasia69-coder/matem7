@@ -865,6 +865,55 @@ body {
 }
 .kp-btn-ok:active { transform: translateY(2px); border-bottom-width: 2px; }
 
+/* Proof & Voice Reasoning */
+.voice-btn {
+  background: #fff0f6;
+  border: 2px solid #ff8787;
+  border-bottom: 4px solid #fa5252;
+  color: #c92a2a;
+  padding: 14px;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+  width: 100%;
+}
+
+.voice-btn.recording {
+  background: #fa5252;
+  color: #fff;
+  animation: pulseHighlight 1s infinite;
+}
+
+.proof-textarea {
+  width: 100%;
+  min-height: 96px;
+  background: var(--card-2);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  resize: vertical;
+}
+
+.criteria-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.crit-item {
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.crit-ok { background: #d3f9d8; color: #087f5b; }
+.crit-miss { background: #ffe3e3; color: #c92a2a; }
+
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }

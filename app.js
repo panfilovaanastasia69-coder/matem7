@@ -1002,7 +1002,7 @@
               <span style="font-size:28px">${s.icon}</span>
               <div>
                 <div class="game-name">${s.name}</div>
-                <div class="game-desc">${s.subject === 'algebra' ? 'Алгебра' : 'Геометрия'} • Награда ${s.reward} 🪙</div>
+                <div class="game-desc">${s.subject === 'algebra' ? 'Алгебра' : 'Геометрия'} • Награда ${s.reward} <span class="coin-r coin-r-sm">Р</span></div>
               </div>
             </div>
             <span class="badge ${cap ? 'badge-ok' : 'badge-warn'}">${cap ? 'Захвачено ✓' : 'Атаковать'}</span>
@@ -1018,79 +1018,120 @@
   function startSectorBattle(sectorId) {
     const sector = window.MATH_DATA.kingdomSectors.find((s) => s.id === sectorId);
     activeSubject = sector.subject;
-    let pool = [];
-    if (sector.subject === 'algebra') {
-      pool = window.MATH_DATA.algebra.filter((q) => q.topic === sector.topic).slice(0, 3);
-    } else {
-      pool = window.MATH_DATA.geometryTickets[sector.ticketIndex].questions.slice(0, 3);
-    }
-
-    let step = 0;
-    let wins = 0;
     document.getElementById('kingdom-grid').classList.add('hidden');
     const box = document.getElementById('kingdom-battle-box');
     box.classList.remove('hidden');
 
-    function renderBattleStep() {
-      if (step >= pool.length) {
-        const won = wins >= 2;
-        if (won && !state.capturedSectors.includes(sector.id)) {
+    const task = sector.proofTask;
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    box.innerHTML = `
+      <div class="q-topic">${sector.name} • ${task.topic}</div>
+      <div class="q-text">${task.question}</div>
+      <button type="button" class="voice-btn" id="btn-voice-rec">🎙️ Записать ответ голосом</button>
+      <div class="muted-text" id="voice-status">${SpeechRec ? 'Нажми на кнопку и объясни решение вслух (или напиши ниже)' : 'Нажми на поле ниже и надиктуй ответ через микрофон клавиатуры'}</div>
+      <textarea class="proof-textarea" id="proof-input" placeholder="Здесь появится твоё рассуждение..."></textarea>
+      <button type="button" class="btn btn-primary" id="btn-check-proof">Проверить рассуждение ✓</button>
+      <div id="kingdom-mentor"></div>
+    `;
+
+    const voiceBtn = box.querySelector('#btn-voice-rec');
+    const voiceStatus = box.querySelector('#voice-status');
+    const proofInput = box.querySelector('#proof-input');
+    let recognition = null;
+    let isRecording = false;
+
+    if (!SpeechRec) {
+      voiceBtn.style.display = 'none';
+    } else {
+      voiceBtn.onclick = () => {
+        if (isRecording && recognition) {
+          recognition.stop();
+          return;
+        }
+        recognition = new SpeechRec();
+        recognition.lang = 'ru-RU';
+        recognition.interimResults = true;
+        recognition.continuous = false;
+
+        recognition.onstart = () => {
+          isRecording = true;
+          voiceBtn.classList.add('recording');
+          voiceBtn.textContent = '⏹️ Слушаю... Нажми, чтобы остановить';
+          voiceStatus.textContent = 'Говори чётко: какие стороны/углы равны и почему...';
+        };
+        recognition.onresult = (event) => {
+          let transcript = '';
+          for (let i = 0; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript + ' ';
+          }
+          proofInput.value = transcript.trim();
+        };
+        recognition.onerror = () => {
+          isRecording = false;
+          voiceBtn.classList.remove('recording');
+          voiceBtn.textContent = '🎙️ Записать ответ голосом';
+          voiceStatus.textContent = 'Микрофон недоступен — можно надиктовать через микрофон клавиатуры или написать текстом.';
+        };
+        recognition.onend = () => {
+          isRecording = false;
+          voiceBtn.classList.remove('recording');
+          voiceBtn.textContent = '🎙️ Записать ещё / исправить голосом';
+        };
+        recognition.start();
+      };
+    }
+
+    box.querySelector('#btn-check-proof').onclick = () => {
+      const text = proofInput.value.trim().toLowerCase();
+      if (text.length < 4) {
+        voiceStatus.textContent = 'Сначала проговори или напиши своё рассуждение!';
+        return;
+      }
+
+      const results = task.criteria.map((c) => {
+        const matched = c.keywords.some((kw) => text.includes(kw.toLowerCase()));
+        return { label: c.label, matched };
+      });
+      const passedCount = results.filter((r) => r.matched).length;
+      const isWin = passedCount === task.criteria.length;
+
+      recordAnswer(task.topic, isWin);
+      const mentor = box.querySelector('#kingdom-mentor');
+
+      const criteriaHtml = `
+        <div class="criteria-list">
+          ${results
+            .map(
+              (r) =>
+                `<div class="crit-item ${r.matched ? 'crit-ok' : 'crit-miss'}">${r.matched ? '✓' : '✗'} ${r.label}</div>`
+            )
+            .join('')}
+        </div>`;
+
+      if (isWin) {
+        if (!state.capturedSectors.includes(sector.id)) {
           state.capturedSectors.push(sector.id);
           state.coins += sector.reward;
           saveState();
         }
-        box.innerHTML = `
-          <div class="q-text">${won ? `🚩 Сектор «${sector.name}» захвачен!` : '🛡️ Защитники устояли, попробуй ещё раз'}</div>
-          <p class="muted-text">Верно: ${wins} из ${pool.length}</p>
-          <button class="btn btn-primary" id="btn-kingdom-back">На карту</button>
-        `;
-        document.getElementById('btn-kingdom-back').onclick = openKingdom;
-        return;
+        mentor.innerHTML = `
+          <div class="mentor-banner" style="background:#e6fcf5;border-color:#12b886;">
+            <div class="mentor-title" style="color:#087f5b;">🚩 Отличное доказательство! Сектор захвачен (+${sector.reward} Р)</div>
+            ${criteriaHtml}
+            <button class="btn btn-primary" style="margin-top:6px" id="btn-k-back">На карту Королевства</button>
+          </div>`;
+        mentor.querySelector('#btn-k-back').onclick = openKingdom;
+      } else {
+        mentor.innerHTML = `
+          <div class="mentor-banner">
+            <div class="mentor-title">💡 Разбор Наставника: пока не всё учтено (${passedCount} из ${task.criteria.length})</div>
+            ${criteriaHtml}
+            <div class="mentor-text" style="margin-top:4px;"><strong>Как звучит верное рассуждение:</strong> ${task.modelAnswer}</div>
+            <div class="mentor-text">Дополни своё объяснение выше и нажми «Проверить» снова!</div>
+          </div>`;
       }
-
-      const q = pool[step];
-      const shuffled = q.options.map((opt, i) => ({ opt, isCorrect: i === q.correct }))
-        .sort(() => Math.random() - 0.5);
-
-      box.innerHTML = `
-        <div class="q-topic">${sector.name} • Бой ${step + 1} / ${pool.length}</div>
-        ${q.svgType ? renderGeoSVG(q.svgType, q.svgParams) : ''}
-        <div class="q-text">${q.question}</div>
-        <div class="options-list">
-          ${shuffled.map((o, i) => `<button class="opt-btn" data-idx="${i}">${o.opt}</button>`).join('')}
-        </div>
-        <div id="kingdom-mentor"></div>
-      `;
-
-      box.querySelectorAll('.opt-btn').forEach((btn, i) => {
-        btn.onclick = () => {
-          box.querySelectorAll('.opt-btn').forEach((b) => (b.disabled = true));
-          const ok = shuffled[i].isCorrect;
-          recordAnswer(q.topic, ok);
-          if (ok) {
-            btn.classList.add('correct');
-            wins += 1;
-            setTimeout(() => {
-              step += 1;
-              renderBattleStep();
-            }, 600);
-          } else {
-            btn.classList.add('wrong');
-            mountInteractiveMentor(
-              document.getElementById('kingdom-mentor'),
-              q,
-              true,
-              `<button class="btn btn-primary" style="margin-top:8px" data-next-btn>Дальше →</button>`,
-              () => {
-                step += 1;
-                renderBattleStep();
-              }
-            );
-          }
-        };
-      });
-    }
-    renderBattleStep();
+    };
   }
 
   // ==================== 5. НЕЗАКРЫВАЕМЫЙ ПЕРЕХВАТ ПОВЕРХ ИГР ====================
