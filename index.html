@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>МатАрена 7 — Тренажёр для Ивана</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Верхняя панель: Профиль, монеты, кнопка Мамы -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo-badge">⚡</span>
+        <div>
+          <div class="brand-title">МатАрена 7</div>
+          <div class="brand-sub">Алгебра • Геометрия</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="coin-pill" title="Монеты">
+          <span class="coin-r">Р</span>
+          <span id="coin-count">0</span>
+        </div>
+        <button id="btn-sound" class="icon-btn" title="Звук">🔊</button>
+        <button id="btn-parent" class="icon-btn" title="Кабинет мамы">👩‍💼</button>
+      </div>
+    </header>
+
+    <!-- Дневная норма (20 мин алгебра + 20 мин геометрия) -->
+    <section class="daily-goal-card">
+      <div class="goal-header">
+        <span>🎯 Цель дня (норма 20 + 20 мин)</span>
+        <span id="intercept-freq-badge" class="badge badge-warn">Перехват: часто</span>
+      </div>
+      <div class="goal-bars">
+        <div class="goal-item">
+          <div class="goal-label">
+            <span>📘 Алгебра (Макарычев)</span>
+            <span id="alg-time-label">0 / 20 мин</span>
+          </div>
+          <div class="progress-track">
+            <div id="alg-progress-fill" class="progress-fill alg-fill" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="goal-item">
+          <div class="goal-label">
+            <span>📐 Геометрия (Атанасян)</span>
+            <span id="geo-time-label">0 / 20 мин</span>
+          </div>
+          <div class="progress-track">
+            <div id="geo-progress-fill" class="progress-fill geo-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Главный экран: выбор режима -->
+    <main id="screen-home" class="screen active">
+      <h2 class="section-title">Выбери игру</h2>
+      <div class="games-grid">
+        <button class="game-card card-race" data-action="start-race">
+          <div class="game-icon">🏎️</div>
+          <div class="game-info">
+            <div class="game-name">Уровень 1: Турбо-Гонки</div>
+            <div class="game-desc">Вписывай ответ сам; если ошибся — разбор по шагам!</div>
+          </div>
+          <span class="game-tag">+<span class="coin-r coin-r-sm">Р</span> за финиш</span>
+        </button>
+
+        <button class="game-card card-shooter" data-action="start-shooter">
+          <div class="game-icon">🚀</div>
+          <div class="game-info">
+            <div class="game-name">Уровень 2: Космо-Стрелялка</div>
+            <div class="game-desc">Успей сбить верный ответ за 30 секунд!</div>
+          </div>
+          <span class="game-tag">На время</span>
+        </button>
+
+        <button class="game-card card-pdd" data-action="open-pdd">
+          <div class="game-icon">📐</div>
+          <div class="game-info">
+            <div class="game-name">Геометрия</div>
+            <div class="game-desc">Теоремы, углы и треугольники с чертежами</div>
+          </div>
+          <span class="game-tag">Билеты</span>
+        </button>
+
+        <button class="game-card card-kingdom" data-action="open-kingdom">
+          <div class="game-icon">🏰</div>
+          <div class="game-info">
+            <div class="game-name">Уровень 3: Захват Королевства</div>
+            <div class="game-desc">Решай задачи, завоёвывай земли и собирай монеты</div>
+          </div>
+          <span class="game-tag" id="sectors-badge">0 / 6</span>
+        </button>
+
+        <button class="game-card card-shop" data-action="open-shop">
+          <div class="game-icon">🛒</div>
+          <div class="game-info">
+            <div class="game-name">Гараж и Скины</div>
+            <div class="game-desc">Покупай новые тачки и корабли за монеты!</div>
+          </div>
+          <span class="game-tag">Тюнинг</span>
+        </button>
+      </div>
+
+      <div class="demo-intercept-box">
+        <div class="demo-text">
+          <strong>🛡️ Тест перехвата поверх игр</strong>
+          <span>Посмотреть, как всплывает незакрываемое окно, когда Иван долго сидит в TikTok / играх</span>
+        </div>
+        <button id="btn-test-intercept" class="btn btn-secondary">Проверить окно</button>
+      </div>
+    </main>
+
+    <!-- Экран: Гонки -->
+    <section id="screen-race" class="screen">
+      <div class="screen-nav">
+        <button class="btn-back" data-action="go-home">← Назад</button>
+        <span class="pill-timer" id="race-score">Счёт: 0 / 5</span>
+      </div>
+      <div class="race-track">
+        <div class="lane">
+          <span class="lane-label">Иван</span>
+          <div class="road-line"></div>
+          <div id="car-player" class="car" style="left: 5%">🏎️</div>
+          <div class="finish-flag">🏁</div>
+        </div>
+        <div class="lane">
+          <span class="lane-label">Бот</span>
+          <div class="road-line"></div>
+          <div id="car-bot" class="car" style="left: 5%">🚙</div>
+          <div class="finish-flag">🏁</div>
+        </div>
+      </div>
+      <div id="race-question-area" class="question-box"></div>
+    </section>
+
+    <!-- Экран: Космо-стрелялка -->
+    <section id="screen-shooter" class="screen">
+      <div class="screen-nav">
+        <button class="btn-back" data-action="go-home">← Назад</button>
+        <span class="pill-timer" id="shooter-hud">❤️ 3 • 🎯 0</span>
+      </div>
+      <div class="space-arena">
+        <div class="space-question" id="shooter-prompt">Загрузка...</div>
+        <div id="shooter-targets" class="asteroids-grid"></div>
+        <div class="spaceship-bar">
+          <div class="spaceship">🛸</div>
+        </div>
+      </div>
+      <div id="shooter-feedback" class="mentor-banner hidden"></div>
+    </section>
+
+    <!-- Экран: Геометрия (билеты) -->
+    <section id="screen-pdd-list" class="screen">
+      <div class="screen-nav">
+        <button class="btn-back" data-action="go-home">← Назад</button>
+        <span class="screen-heading">Геометрия</span>
+      </div>
+      <div id="pdd-tickets-container" class="tickets-list"></div>
+    </section>
+
+    <section id="screen-pdd-play" class="screen">
+      <div class="screen-nav">
+        <button class="btn-back" data-action="open-pdd">← К билетам</button>
+        <span id="pdd-progress-pill" class="pill-timer">Вопрос 1 / 4</span>
+      </div>
+      <div id="pdd-question-card" class="question-box"></div>
+    </section>
+
+    <!-- Экран: Захват территории -->
+    <section id="screen-kingdom" class="screen">
+      <div class="screen-nav">
+        <button class="btn-back" data-action="go-home">← Назад</button>
+        <span class="screen-heading">Карта Королевства</span>
+      </div>
+      <div id="kingdom-grid" class="kingdom-grid"></div>
+      <div id="kingdom-battle-box" class="question-box hidden"></div>
+    </section>
+
+    <!-- Экран: Гараж и Скины -->
+    <section id="screen-shop" class="screen">
+      <div class="screen-nav">
+        <button class="btn-back" data-action="go-home">← Назад</button>
+        <span class="screen-heading">🛒 Гараж и Скины</span>
+      </div>
+      <div id="shop-grid" class="shop-grid"></div>
+    </section>
+
+    <!-- Экран: Страничка для мамы -->
+    <section id="screen-parent" class="screen">
+      <div class="screen-nav">
+        <button class="btn-back" data-action="go-home">← Выйти</button>
+        <span class="screen-heading">👩‍💼 Контроль для мамы</span>
+      </div>
+      <div class="parent-panel">
+        <div class="stat-cards">
+          <div class="stat-card">
+            <div class="stat-val" id="parent-alg-min">0 мин</div>
+            <div class="stat-lbl">Алгебра сегодня</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="parent-geo-min">0 мин</div>
+            <div class="stat-lbl">Геометрия сегодня</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="parent-accuracy">0%</div>
+            <div class="stat-lbl">Точность ответов</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="parent-tickets">0 / 3</div>
+            <div class="stat-lbl">Билетов сдано</div>
+          </div>
+        </div>
+
+        <div class="parent-block">
+          <h3>⚠️ Слабые темы Ивана</h3>
+          <div id="parent-weak-topics" class="weak-list">Ошибок пока нет — всё отлично!</div>
+        </div>
+
+        <div class="parent-block">
+          <h3>💬 Отчёт в мессенджер MAX</h3>
+          <p class="muted-text">Можно скопировать отчёт одной кнопкой или подключить бота MAX (через dev.max.ru), чтобы отчёт уходил автоматически.</p>
+          <div class="max-inputs">
+            <input type="text" id="max-token" placeholder="Access Token бота MAX (необязательно)" />
+            <input type="text" id="max-chat-id" placeholder="ID чата мамы в MAX (необязательно)" />
+          </div>
+          <div class="parent-btns">
+            <button id="btn-copy-report" class="btn btn-primary">📋 Скопировать отчёт для MAX</button>
+            <button id="btn-send-max" class="btn btn-secondary">🚀 Отправить через бота MAX</button>
+          </div>
+          <div id="max-status" class="muted-text"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Модалка: Всплывающий перехват поверх игр (незакрываемый!) -->
+    <div id="intercept-modal" class="modal-overlay hidden">
+      <div class="modal-card intercept-card">
+        <div class="intercept-header">
+          <span>🛡️ СТОП-ИГРА! Быстрая проверка</span>
+          <span class="intercept-sub">Закроется только после верного ответа</span>
+        </div>
+        <div id="intercept-body"></div>
+      </div>
+    </div>
+
+    <!-- Модалка: Пароль для мамы (при первом входе задаётся свой) -->
+    <div id="pin-modal" class="modal-overlay hidden">
+      <div class="modal-card pin-card">
+        <h3 id="pin-modal-title">Вход для мамы</h3>
+        <p id="pin-modal-desc" class="muted-text">Введите пароль мамы</p>
+        <input type="password" id="pin-input" minlength="4" placeholder="Пароль" autocomplete="new-password" />
+        <input type="password" id="pin-input-confirm" class="hidden" minlength="4" placeholder="Повторите пароль" autocomplete="new-password" />
+        <div class="pin-actions">
+          <button id="btn-pin-cancel" class="btn btn-secondary">Отмена</button>
+          <button id="btn-pin-ok" class="btn btn-primary">Войти</button>
+        </div>
+        <div id="pin-error" class="error-text"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
