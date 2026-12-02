@@ -16,6 +16,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
+import java.util.Calendar
 
 class MonitorService : Service() {
 
@@ -79,6 +80,10 @@ class MonitorService : Service() {
 
         if (isInterceptOpen || !Settings.canDrawOverlays(this)) return
 
+        // До 15:00 не мешаем школе и другим урокам
+        val hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+        if (hour < 15) return
+
         val fgPkg = getForegroundPackage() ?: return
         if (fgPkg == packageName) return
 
@@ -89,8 +94,8 @@ class MonitorService : Service() {
             val geoSec = prefs.getInt("geo_sec", 0)
             val goalDone = algSec >= DAILY_GOAL_SEC && geoSec >= DAILY_GOAL_SEC
 
-            // Если дневная норма 20+20 мин НЕ выполнена — окно всплывает каждые 3 минуты; если выполнена — каждые 20 минут
-            val thresholdMs = if (goalDone) 20 * 60 * 1000L else 3 * 60 * 1000L
+            // После 15:00: если норма 20+20 мин НЕ выполнена — каждые 30 минут; если выполнена — раз в час (60 минут)
+            val thresholdMs = if (goalDone) 60 * 60 * 1000L else 30 * 60 * 1000L
 
             if (accumulatedTargetMs >= thresholdMs) {
                 accumulatedTargetMs = 0L
